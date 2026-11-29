@@ -29,7 +29,7 @@ devuelve resultados. El **NPC** no mueve bytes: decide, encola y registra.
 
 1. `HELLO` → emparejamiento con código.
 2. `OFFER` → el gobernador evalúa y **reserva**.
-3. `ACCEPT` → se crea el archivo de preparación con el tamaño declarado.
+3. `ACCEPT` → se crea el archivo de preparación **en el volumen del destino**, con el tamaño declarado.
 4. `STREAM` → el motor escribe en el temporal, con reanudación.
 5. `VERIFY` → hash por archivo y global.
 6. `PUBLISH` → renombrado atómico a la carpeta compartida.
