@@ -102,7 +102,13 @@ Se actualiza al registrar cada entrada. Una fila por entrada, orden cronológico
 
 | Entrada | Fecha | Autor | Tipo | Objetivo | Disposición |
 |---|---|---|---|---|---|
-| [`2026-11-29-hub-como-modo-de-despliegue.md`](../bitacora/2026-11-29-hub-como-modo-de-despliegue.md) | 2026-11-29 | Arena Agent | propuesta | A11 | pendiente |
+| [`2026-11-29-hub-como-modo-de-despliegue.md`](../bitacora/2026-11-29-hub-como-modo-de-despliegue.md) | 2026-11-29 | Arena Agent | propuesta | A11 | absorbida por D10 |
+
+## Disposiciones registradas
+
+| Entrada | Fecha | Disposición | Motivo |
+|---|---|---|---|
+| `2026-11-29-hub-como-modo-de-despliegue.md` | 2026-11-29 | absorbida por D10 | el operador resolvió A11 en el mismo sentido y la decisión se cerró en `90-DECISIONES.md`. La entrada queda como fundamento escrito y no se edita. |
 
 ## Relación con los otros documentos
 

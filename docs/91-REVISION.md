@@ -5,6 +5,16 @@ reescritura ni una propuesta cerrada: es un diagnóstico con hallazgos
 identificados, para que cada uno se discuta, se acepte o se descarte por
 separado.
 
+**Estado al 2026-11-29: los 16 hallazgos están resueltos.** Trece se corrigieron
+en la especificación (H1, H2, H3, H4, H5, H6, H10, H11, H12, H13, H14, H15, H16),
+dos se reescribieron porque el diagnóstico original era parcial (H7 y H9, ver más
+abajo), y uno se resolvió con una decisión (H8, vía A11). El detalle de cada
+cierre está en la columna de la tabla y en [90-DECISIONES](90-DECISIONES.md).
+
+Este documento **no se reescribe**: queda como registro de lo que decía la
+especificación antes de las correcciones. Por eso conserva las citas originales
+aunque el texto citado ya no exista con esa redacción.
+
 Las preguntas que este informe abre están registradas como **A11 a A14** en
 [90-DECISIONES](90-DECISIONES.md). Los hallazgos marcados como *corrección* no
 abren decisión: son defectos del texto actual que se arreglan en el documento
@@ -14,22 +24,24 @@ correspondiente.
 
 | # | Hallazgo | Tipo | Severidad | Documento afectado |
 |---|---|---|---|---|
-| H1 | El código de emparejamiento no está ligado al handshake | corrección | alta | [20-PROTOCOLO](20-PROTOCOLO.md) |
-| H2 | El manifiesto no compromete los bloques | corrección | alta | [20-PROTOCOLO](20-PROTOCOLO.md) |
-| H3 | La reserva materializada contamina la tendencia del gobernador | corrección | alta | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) |
-| H4 | El recibo "bilateral" no está ligado entre puntas | decisión A12 | alta | [40-AUDITORIA](40-AUDITORIA.md) |
-| H5 | El origen puede cambiar durante la transferencia | decisión A13 | alta | [20-PROTOCOLO](20-PROTOCOLO.md), [40-AUDITORIA](40-AUDITORIA.md) |
-| H6 | No hay recolección de reservas huérfanas | decisión A14 | media | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md), [50-ARQUITECTURA](50-ARQUITECTURA.md) |
-| H7 | El conjunto competitivo está mal elegido | corrección | alta (comercial) | [00-VISION](00-VISION.md) |
-| H8 | El público y el nodo central se contradicen | decisión A11 | alta (estratégica) | [00-VISION](00-VISION.md), [60-NODO-CENTRAL](60-NODO-CENTRAL.md) |
-| H9 | La palanca de compra no está definida | corrección | media | [00-VISION](00-VISION.md) |
-| H10 | El recibo no atribuye una decisión a una persona | corrección | media | [40-AUDITORIA](40-AUDITORIA.md) |
-| H11 | Unidades y variables inconsistentes en el gobernador | corrección | baja | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) |
-| H12 | El renombrado atómico exige mismo volumen y no se dice | corrección | baja | [20-PROTOCOLO](20-PROTOCOLO.md), [50-ARQUITECTURA](50-ARQUITECTURA.md) |
-| H13 | `hash_global` sobre longitud válida no está definido | corrección | baja | [40-AUDITORIA](40-AUDITORIA.md) |
-| H14 | El criterio de salida de 0.1 es un escenario único | corrección | media | [ROADMAP](../ROADMAP.md) |
-| H15 | El criterio de 0.2 no dice cómo se monta el escenario | corrección | baja | [ROADMAP](../ROADMAP.md) |
-| H16 | El límite del encadenamiento no está declarado | corrección | baja | [40-AUDITORIA](40-AUDITORIA.md) |
+| # | Hallazgo | Tipo | Severidad | Documento afectado | Estado |
+|---|---|---|---|---|---|
+| H1 | El código de emparejamiento no está ligado al handshake | corrección | alta | [20-PROTOCOLO](20-PROTOCOLO.md) | corregido |
+| H2 | El manifiesto no compromete los bloques | corrección | alta | [20-PROTOCOLO](20-PROTOCOLO.md) | corregido |
+| H3 | La reserva materializada contamina la tendencia del gobernador | corrección | alta | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) | corregido |
+| H4 | El recibo "bilateral" no está ligado entre puntas | decisión A12 | alta | [40-AUDITORIA](40-AUDITORIA.md) | cerrado por D11 |
+| H5 | El origen puede cambiar durante la transferencia | decisión A13 | alta | [20-PROTOCOLO](20-PROTOCOLO.md), [40-AUDITORIA](40-AUDITORIA.md) | cerrado por D12 |
+| H6 | No hay recolección de reservas huérfanas | decisión A14 | media | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md), [50-ARQUITECTURA](50-ARQUITECTURA.md) | cerrado por D13 |
+| H7 | El conjunto competitivo está mal elegido | corrección | alta (comercial) | [00-VISION](00-VISION.md) | corregido y acotado |
+| H8 | El público y el nodo central se contradicen | decisión A11 | alta (estratégica) | [00-VISION](00-VISION.md), [60-NODO-CENTRAL](60-NODO-CENTRAL.md) | cerrado por D10 |
+| H9 | La palanca de compra no está definida | corrección | media | [00-VISION](00-VISION.md) | corregido y acotado |
+| H10 | El recibo no atribuye una decisión a una persona | corrección | media | [40-AUDITORIA](40-AUDITORIA.md) | corregido |
+| H11 | Unidades y variables inconsistentes en el gobernador | corrección | baja | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) | corregido |
+| H12 | El renombrado atómico exige mismo volumen y no se dice | corrección | baja | [20-PROTOCOLO](20-PROTOCOLO.md), [50-ARQUITECTURA](50-ARQUITECTURA.md) | corregido |
+| H13 | `hash_global` sobre longitud válida no está definido | corrección | baja | [40-AUDITORIA](40-AUDITORIA.md) | corregido |
+| H14 | El criterio de salida de 0.1 es un escenario único | corrección | media | [ROADMAP](../ROADMAP.md) | corregido |
+| H15 | El criterio de 0.2 no dice cómo se monta el escenario | corrección | baja | [ROADMAP](../ROADMAP.md) | corregido |
+| H16 | El límite del encadenamiento no está declarado | corrección | baja | [40-AUDITORIA](40-AUDITORIA.md) | corregido |
 
 Lectura del conjunto: **cinco hallazgos altos son técnicos y tocan el protocolo
 o el gobernador**; dos son estratégicos y tocan el documento de visión. Ninguno
@@ -68,6 +80,14 @@ Conviene decirlo primero, porque es lo que no debería perderse en la discusión
    natural.** Está bien resuelta en [10-MODELO-NPC](10-MODELO-NPC.md).
 
 ## H7 — El conjunto competitivo está mal elegido
+
+> **Corrección al diagnóstico original.** Este hallazgo se escribió antes de leer
+> `docs/70-PROBLEMAS-DEL-NICHO.md`, que ya hacía el análisis de competidores con
+> fuentes. El problema no era "no hay análisis", sino que `00-VISION.md` seguía
+> comparándose con las tres alternativas equivocadas mientras el análisis real
+> vivía en otro documento. Se corrigió `00-VISION.md` y **no se duplicó** `70`:
+> la tabla de competidores quedó resumida en visión, con el detalle y las fuentes
+> en `70`. El texto de abajo se conserva como se escribió.
 
 [00-VISION](00-VISION.md) compara el producto con SMB, con "Compartir cerca" de
 Windows y con copiar por el Explorador. Ninguna de las tres alternativas hace lo
@@ -399,6 +419,30 @@ propia clave y producir una historia internamente consistente.
 
 El documento tiene una sección ejemplar de límites del recibo; este es el que
 falta. No cambia el diseño: cambia lo que se puede prometer en una reunión.
+
+## Cierre
+
+| Hallazgo | Qué se hizo | Dónde |
+|---|---|---|
+| H1 | código ligado al transcript de TLS, con algoritmo y vector de prueba | 20-PROTOCOLO |
+| H2 | manifiesto con raíz de Merkle; verificación de cada bloque contra la raíz | 20-PROTOCOLO |
+| H3 | tendencia sobre consumo ajeno, restando escrituras propias y reservas | 30-GOBERNADOR |
+| H4 | recibo v2 con digest común y estado bilateral/unilateral | 40-AUDITORIA, D11 |
+| H5 | huella del origen y `origen_inestable` con descarte del temporal | 40-AUDITORIA, D12 |
+| H6 | reservas en disco, barrido con cuarentena y reporte | 30-GOBERNADOR, D13 |
+| H7 | tabla de competidores reales y tesis reformulada | 00-VISION |
+| H8 | nodo central como modo de despliegue | 00-VISION, 60-NODO-CENTRAL, D10 |
+| H9 | sección de disparador de compra y quién firma | 00-VISION |
+| H10 | `autonomia` y `aprobado_por` en el recibo | 40-AUDITORIA |
+| H11 | se separa lo que decide de lo que informa; `margen_s` | 30-GOBERNADOR, 40-AUDITORIA |
+| H12 | preparación en el volumen del destino; rechazo si no alcanza | 20-PROTOCOLO, 50-ARQUITECTURA |
+| H13 | `hash_global` sobre longitud válida, con truncado y reverificación | 40-AUDITORIA |
+| H14 | matriz de diez escenarios de falla en 0.1 | ROADMAP |
+| H15 | cómo se monta el volumen de 500 GB | ROADMAP |
+| H16 | límites del encadenamiento y de la identidad | 40-AUDITORIA |
+
+Los dieciséis cierres se aplicaron en seis commits temáticos: protocolo,
+gobernador, auditoría, visión, roadmap y decisiones.
 
 ## Orden de trabajo propuesto
 
