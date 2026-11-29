@@ -48,6 +48,29 @@ El algoritmo exacto y su vector de prueba son parte del protocolo: si cada
 implementación lo resuelve distinto, la comparación entre productos distintos
 falla y el usuario no puede distinguir un error de configuración de un ataque.
 
+Definición exacta, para que no quede a interpretación:
+
+```
+d      = SHA-256( "zc-sas-v1" ‖ nonce_A ‖ nonce_B ‖ transcript_TLS )   [32 bytes]
+n      = d[0]<<24 | d[1]<<16 | d[2]<<8 | d[3]                          [entero]
+codigo = n mod 1 000 000, formateado a 6 dígitos con ceros a la izquierda
+```
+
+- `nonce_A` y `nonce_B` viajan como 16 bytes crudos, en ese orden.
+- `transcript_TLS` es el exportador de TLS 1.3 (`EXPORTER-Channel-Binding`,
+  etiqueta `zc-sas-v1`, 32 bytes). No se usa el handshake completo.
+- La comparación es de los 6 dígitos, no del digest.
+
+Vector de prueba (obligatorio en la suite):
+
+```
+nonce_A     = aa aa ... (16 bytes 0xaa)
+nonce_B     = bb bb ... (16 bytes 0xbb)
+transcript  = cc cc ... (32 bytes 0xcc)
+SHA-256     = 8bf7c413d91c6fb4db81a907b9d082266c4ccc9ac24f1f4291e067601194449e
+codigo      = 270611
+```
+
 La confirmación es explícita en las dos puntas. El estado `confirmado` se
 registra junto al `device_id` y a la huella de la clave del par, de modo que la
 sesión siguiente puede omitir la comparación solo si la huella coincide. Si el
@@ -70,9 +93,32 @@ a pedir el código: un equipo reinstalado o suplantado no hereda la confianza.
 
 **`hash_manifiesto` es la raíz de un árbol de Merkle sobre los bloques
 ofertados, no un resumen del listado de archivos.** Cada bloque de 1 MiB tiene
-su hoja `sha256(bloque)`, cada archivo tiene su raíz, y el manifiesto tiene la
-raíz de esas raíces. El emisor entrega, a pedido, la hoja y la ruta de pruebas
-de cualquier bloque.
+su hoja, cada archivo tiene su raíz, y el manifiesto tiene la raíz de esas
+raíces. El emisor entrega, a pedido, la hoja y la ruta de pruebas de cualquier
+bloque.
+
+Construcción exacta, obligatoria para que dos implementaciones coincidan:
+
+```
+hoja(b)      = SHA-256( 0x00 ‖ b )
+nodo(i, d)   = SHA-256( 0x01 ‖ i ‖ d )
+```
+
+- El último bloque de cada archivo puede ser parcial: la hoja se calcula sobre
+  los bytes reales, nunca rellenando con ceros.
+- Un nivel con cantidad impar de nodos **promueve el último sin hashearlo**; no
+  se duplica.
+- La raíz de un archivo con un solo bloque es la hoja de ese bloque, sin nodo
+  intermedio.
+- El árbol del manifiesto se arma con las raíces de los archivos, con la misma
+  regla.
+- La ruta de pruebas es la lista de hermanos desde la hoja hasta la raíz, en ese
+  orden; el verificador concatena según el prefijo `0x01` y el lado que indique
+  cada prueba.
+
+Los prefijos `0x00` y `0x01` no son decorativos: sin separación de dominio, una
+hoja podría presentarse como nodo interno y el árbol deja de probar lo que dice
+probar.
 
 La distinción importa. Si el receptor verifica un bloque contra un hash que
 viaja junto al bloque, comprueba que llegó lo que el emisor dijo que iba a

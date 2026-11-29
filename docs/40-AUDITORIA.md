@@ -38,7 +38,7 @@ digest = SHA-256( transfer_id ‖ hash_manifiesto ‖ archivos ‖ bytes
     "aprobado_por": "recepcion",
     "libre_antes": 128849018880,
     "reservado": 42949672960,
-    "margen_s": 9480,
+    "margen_s": 6315,
     "nota": "habia una descarga activa a 12 MB/s"
   },
   "incidencias": [],

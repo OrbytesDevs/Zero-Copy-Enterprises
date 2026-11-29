@@ -35,7 +35,7 @@ Para la tendencia hay que separar tres magnitudes y no mezclarlas nunca:
 consumo_propio = escrituras del NPC + eventos de reserva materializada   [B]
 consumo_ajeno  = (libre_anterior − libre_actual) − consumo_propio         [B]
 tasa_ajena     = consumo_ajeno / intervalo                                [B/s]
-tiempo_agotado = libre_efectivo / tasa_ajena                              [s]
+tiempo_agotado = (libre_efectivo − reserva) / tasa_ajena                  [s]
 margen         = tiempo_agotado − tiempo_estimado_de_transferencia        [s]
 ```
 
@@ -90,27 +90,36 @@ regla, y no lo son.
 
 ## El caso del usuario
 
-Llegan 40 GB y esta oferta todavía **no** es una reserva. Hay 120 GB libres, sin
-otras reservas activas, y una descarga consume 12 MB/s.
+Llegan 40 GiB y esta oferta todavía **no** es una reserva. Hay 120 GiB libres,
+sin otras reservas activas, y una descarga consume 12 MiB/s. Se usan GiB y MiB
+en todo el ejemplo para que no haya dos unidades en el mismo cálculo
+(1 GiB = 1024 MiB).
 
 ```
-libre_real     = 120 GB
-libre_efectivo = 120 GB − 0 GB (reservas activas) = 120 GB
-reserva        = 40 GB
-piso           = 2 GB
+libre_real     = 120 GiB
+libre_efectivo = 120 GiB − 0 GiB (reservas activas) = 120 GiB
+reserva        = 40 GiB
+piso           = 2 GiB
 
-espacio: 120 GB ≥ 40 GB + 2 GB  → entra, sobra margen
-tiempo_agotado = 120 GB / 12 MB/s ≈ 167 min
-estimado de la transferencia (a 80 MB/s) ≈ 9 min
-margen ≈ 158 min → margen holgado: se acepta, con aviso de contexto
+espacio: 120 ≥ 40 + 2  → entra
+
+headroom       = libre_efectivo − reserva = 80 GiB = 81 920 MiB
+tiempo_agotado = 81 920 MiB / 12 MiB/s ≈ 6827 s ≈ 114 min
+estimado de la transferencia (40 GiB a 80 MiB/s) ≈ 512 s ≈ 9 min
+margen ≈ 6827 − 512 = 6315 s ≈ 105 min → holgado: se acepta
 ```
 
-Si la descarga fuera a 600 MB/s:
+La reserva se resta del headroom porque, al aceptar, esos 40 GiB se materializan
+y dejan de estar disponibles para el consumo ajeno. Calcular el agotamiento
+sobre `libre_efectivo` sin restarla sobrestima el margen en
+`reserva / tasa_ajena` —en este caso, más de 50 minutos.
+
+Si la descarga fuera a 600 MiB/s:
 
 ```
-tiempo_agotado ≈ 3,3 min
+tiempo_agotado = 81 920 MiB / 600 MiB/s ≈ 137 s ≈ 2,3 min
 estimado ≈ 9 min → el margen no alcanza, aunque el espacio sí
-→ dosificar o encolar, y avisar: "el disco se llena en ~3 minutos por otra descarga"
+→ dosificar o encolar, y avisar: "el disco se llena en ~2 minutos por otra descarga"
 ```
 
 La diferencia con la versión anterior de este ejemplo está en la primera línea:
@@ -118,7 +127,7 @@ antes el `libre_efectivo` restaba la oferta antes de que fuera una reserva, y la
 misma variable tenía dos definiciones en el mismo documento.
 
 Unidades: el margen se expresa en **segundos** en la fórmula y en el recibo, y en
-minutos solo en el aviso al usuario, donde se escribe "≈ 158 min". El recibo no
+minutos solo en el aviso al usuario, donde se escribe "≈ 105 min". El recibo no
 lleva sufijos que cambien la unidad.
 
 ## Reserva materializada
