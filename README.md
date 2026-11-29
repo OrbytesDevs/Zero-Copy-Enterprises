@@ -41,6 +41,8 @@ puerta común y se prueba contra la suite de la app antes de tocar este producto
 - [Nodo central: la nube privada local](docs/60-NODO-CENTRAL.md)
 - [Problemas del nicho y respuesta del producto](docs/70-PROBLEMAS-DEL-NICHO.md)
 - [Decisiones y preguntas abiertas](docs/90-DECISIONES.md)
+- [Revisión de la especificación: diagnóstico](docs/91-REVISION.md)
+- [Bitácora de colaboración entre modelos](docs/95-BITACORA.md)
 - [Hoja de ruta](ROADMAP.md)
 
 ## Cómo participar
