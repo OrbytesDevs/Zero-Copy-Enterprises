@@ -22,7 +22,7 @@ espacio, verifica y emite un recibo firmado.
 | `docs/30-GOBERNADOR-ESPACIO.md` | fórmulas, umbrales, acciones | cambian las políticas de espacio |
 | `docs/40-AUDITORIA.md` | recibo bilateral, campos, exportación | cambia el formato del recibo |
 | `docs/50-ARQUITECTURA.md` | componentes, niveles L1/L2/L3 | cambia la estructura del sistema |
-| `docs/60-NODO-CENTRAL.md` | topología hub + clientes | cambia la topología de red |
+| `docs/60-NODO-CENTRAL.md` | modo nodo central: topología hub + clientes | cambia la topología de red |
 | `docs/90-DECISIONES.md` | decisiones cerradas y abiertas | **siempre** que una decisión cambie |
 | `docs/91-REVISION.md` | diagnóstico con hallazgos numerados (H1…) | se cierra o se descarta un hallazgo |
 | `docs/95-BITACORA.md` | reglas, índice y disposiciones de los aportes | se registra o se dispone una entrada |

@@ -28,9 +28,31 @@ A                                    B
 { "proto": 1, "device_id": "…", "name": "LAPTOP-A", "nonce": "…" }
 ```
 
-El receptor responde con su nonce. Ambos calculan un código de 6 dígitos a
-partir de los dos nonces; el usuario lo compara en pantalla (o lo lee de un QR)
-y confirma en las dos puntas. Sin confirmación, no hay sesión.
+El receptor responde con su nonce. Ambos calculan un código de 6 dígitos y el
+usuario lo compara en pantalla (o lo lee de un QR) y confirma en las dos puntas.
+Sin confirmación, no hay sesión.
+
+**El código se calcula sobre el transcript del handshake TLS, no sobre los
+nonces sueltos.** Un código derivado solo de dos valores que un intermediario
+puede reenviar sin alterarlos no protege de nada: el atacante en el medio
+transmite el handshake tal cual, las dos puntas ven el mismo número, las dos
+confirman y la sesión queda autenticada contra el atacante. Por eso el material
+del código incluye el transcript completo de TLS, obtenido con un exportador de
+clave de la sesión (channel binding, RFC 5705 o el exportador de TLS 1.3):
+
+```
+codigo = truncar_6_digitos( SHA-256( "zc-sas-v1" ‖ nonce_A ‖ nonce_B ‖ transcript_TLS ) )
+```
+
+El algoritmo exacto y su vector de prueba son parte del protocolo: si cada
+implementación lo resuelve distinto, la comparación entre productos distintos
+falla y el usuario no puede distinguir un error de configuración de un ataque.
+
+La confirmación es explícita en las dos puntas. El estado `confirmado` se
+registra junto al `device_id` y a la huella de la clave del par, de modo que la
+sesión siguiente puede omitir la comparación solo si la huella coincide. Si el
+par presenta una clave o un `device_id` conocido con huella distinta, se vuelve
+a pedir el código: un equipo reinstalado o suplantado no hereda la confianza.
 
 ### OFFER
 
@@ -40,10 +62,29 @@ y confirma en las dos puntas. Sin confirmación, no hay sesión.
   "destino": "compartida/trabajos/2026-11",
   "archivos": 1284,
   "bytes_totales": 42949672960,
+  "arbol": "merkle-sha256",
   "hash_manifiesto": "sha256:…",
   "opciones": { "verificar": true, "reanudable": true, "durable": false }
 }
 ```
+
+**`hash_manifiesto` es la raíz de un árbol de Merkle sobre los bloques
+ofertados, no un resumen del listado de archivos.** Cada bloque de 1 MiB tiene
+su hoja `sha256(bloque)`, cada archivo tiene su raíz, y el manifiesto tiene la
+raíz de esas raíces. El emisor entrega, a pedido, la hoja y la ruta de pruebas
+de cualquier bloque.
+
+La distinción importa. Si el receptor verifica un bloque contra un hash que
+viaja junto al bloque, comprueba que llegó lo que el emisor dijo que iba a
+mandar, no que sea lo ofertado: la verificación es circular. Con la raíz
+comprometida en el `OFFER`, el receptor verifica **cada bloque contra el
+compromiso**, y un emisor que cambie un byte en una reanudación no puede
+falsificar la prueba.
+
+Consecuencia sobre la reanudación: el receptor no necesita recibir la lista
+completa de hojas, solo la raíz. Al reconectar, antes de escribir un bloque en
+el offset `N`, pide la hoja de `N` con su ruta y la valida contra la raíz. Si no
+valida, no se escribe nada y la transferencia se declara fallida.
 
 ### ACCEPT / REJECT
 
@@ -98,3 +139,27 @@ retomar. El emisor no necesita recordar nada que el receptor no haya confirmado.
 - No atraviesa NAT ni sale de la LAN.
 - No sincroniza carpetas.
 - No cifra en reposo (eso es del volumen, no del transporte).
+
+## El volumen de la preparación
+
+El `PUBLISH` es un renombrado atómico, y un renombrado es atómico **solo dentro
+del mismo sistema de archivos**. Si el archivo de preparación vive en `C:` y la
+carpeta compartida en `D:`, el renombrado deja de ser atómico y se convierte en
+una copia con borrado: el invariante "nunca un archivo a medias con nombre
+definitivo" se rompe justo en la configuración más probable, con el sistema en un
+disco y los datos en otro.
+
+Por eso el archivo de preparación se crea en el **volumen del destino**, en un
+directorio oculto hermano de la carpeta compartida (por ejemplo,
+`<destino>/.zc-preparacion/`), y la reserva se calcula contra el espacio libre de
+ese volumen. Si ese volumen no alcanza, la oferta se rechaza con
+`espacio_insuficiente` en el `ACCEPT`, aunque otro volumen tenga lugar: aceptar
+para fallar al publicar es peor que rechazar a tiempo.
+
+El directorio de preparación es además el libro contable de las reservas (ver
+[30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md)): lo que existe ahí es una reserva, y
+lo que no existe no lo es. No hay tabla en otro lado que pueda desincronizarse.
+
+En volúmenes de red, el renombrado tiene la misma restricción respecto del
+recurso compartido, no del disco local del cliente: la preparación va en el mismo
+recurso que el destino.

@@ -38,7 +38,7 @@ puerta común y se prueba contra la suite de la app antes de tocar este producto
 - [Gobernador de espacio](docs/30-GOBERNADOR-ESPACIO.md)
 - [Auditoría y recibo bilateral](docs/40-AUDITORIA.md)
 - [Arquitectura y niveles de intervención](docs/50-ARQUITECTURA.md)
-- [Nodo central: la nube privada local](docs/60-NODO-CENTRAL.md)
+- [Nodo central: modo de despliegue](docs/60-NODO-CENTRAL.md)
 - [Problemas del nicho y respuesta del producto](docs/70-PROBLEMAS-DEL-NICHO.md)
 - [Decisiones y preguntas abiertas](docs/90-DECISIONES.md)
 - [Revisión de la especificación: diagnóstico](docs/91-REVISION.md)

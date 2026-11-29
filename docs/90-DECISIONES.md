@@ -15,6 +15,11 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | D6 | Verificación obligatoria en la primera versión | es el diferencial; no es opción de lujo |
 | D7 | Topología de hub designado, no malla distribuida | un pool sobre laptops falla el primer viernes |
 | D8 | Un solo hub por red, elegido en la instalación | dos hubs producen conflicto de identidad |
+| D9 | **A9** El rol de hub se elige en la instalación, no se autodetecta. 2026-11-29 | la autodetección produce dos hubs y nadie sabe cuál manda |
+| D10 | **A11** El nodo central es un modo de despliegue, no un pilar del producto. 2026-11-29 | dos equipos no necesitan hub; exigirlo mata el despliegue más chico y el más probable, y contradecía a `00-VISION` |
+| D11 | **A12** Recibo bilateral por digest común firmado por ambas puntas, con acuse cruzado; `bilateral` solo con las dos firmas. 2026-11-29 | la firma única no deja recibo cuando la red corta en el último segundo; el acuse cruzado sin estado no distingue "cerrado por ambas" de "cada uno firmó lo suyo" |
+| D12 | **A13** Consistencia del origen por huella al ofertar, al reanudar y antes de publicar; si cambia, `origen_inestable` y se descarta el temporal. 2026-11-29 | el temporal solo valdría si fuera demostrablemente un prefijo del origen nuevo; guardar dos versiones mezcladas invita a reanudar sobre contenido inválido |
+| D13 | **A14** La tabla de reservas vive en el directorio de preparación del volumen de destino; la memoria es caché reconstruible; barrido al arrancar con cuarentena y reporte. 2026-11-29 | una tabla en memoria se pierde en el reinicio y deja disco ocupado que nadie explica |
 
 ## Abiertas
 
@@ -28,12 +33,22 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | A6 | ¿Tamaño de bloque fijo (1 MiB) o adaptativo por enlace? | rendimiento vs simplicidad | técnico |
 | A7 | ¿Nombre comercial? "ZeroCopy Enterprises" es interno | marketing | producto |
 | A8 | ¿Se cobra por equipo, por sitio o por transferencia? | modelo de negocio | comercial |
-| A9 | ¿El rol de hub se elige en la instalación o se autodetecta? | evita dos hubs | producto |
 | A10 | ¿Catálogo SQLite en el hub o consulta en vivo? | rendimiento vs frescura | arquitectura |
-| A11 | ¿El hub es pilar del producto o modo de despliegue? | define el público y contradice o no a `00-VISION` | producto |
-| A12 | ¿Recibo bilateral por acuse cruzado del digest o por firma única de las dos partes? | qué prueba el recibo | seguridad |
-| A13 | ¿Consistencia del origen por snapshot o por comprobación al publicar? | agrega estado al resultado | producto |
-| A14 | ¿Con qué regla se barren las reservas huérfanas y dónde vive la tabla de reservas? | evita que el producto se coma el disco | arquitectura |
+
+## Notas de cierre
+
+- **2026-11-29, A9** se cierra junto con A11: la respuesta de A11 vuelve
+  irrelevante la autodetección y conviene no dejar dos registros de lo mismo.
+- **2026-11-29, A12** cierra el hallazgo H4 de
+  [91-REVISION](91-REVISION.md). El recibo pasa a versión 2. La forma elegida es
+  la tercera opción evaluada: acuse cruzado **y** firma de las dos partes, con el
+  estado declarado en el recibo.
+- **2026-11-29, A13** cierra el hallazgo H5. El snapshot (VSS) queda descartado
+  para la primera versión y anotado como refinamiento posterior, junto con el
+  caso del origen que solo creció.
+- **2026-11-29, A14** cierra el hallazgo H6. Las dos mitades de la pregunta se
+  cerraron juntas, porque un barrido al arrancar no tiene qué leer si la tabla
+  vive en memoria.
 
 ## Principios para cerrar una decisión
 

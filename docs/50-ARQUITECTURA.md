@@ -8,7 +8,7 @@
 │        │                                                       │
 │  ┌─────▼──────────┐   ┌──────────────┐   ┌────────────────┐   │
 │  │  NPC (agente)  │──▶│ Gobernador   │──▶│ Reservas       │   │
-│  │  oferta/recibo │   │ de espacio   │   │ (en memoria)   │   │
+│  │  oferta/recibo │   │ de espacio   │   │ (en disco)     │   │
 │  └─────┬──────────┘   └──────────────┘   └────────────────┘   │
 │        │                                                       │
 │  ┌─────▼──────────┐   ┌──────────────┐   ┌────────────────┐   │
@@ -25,11 +25,17 @@
 El **motor** no sabe de red ni de políticas: recibe trabajos con opciones y
 devuelve resultados. El **NPC** no mueve bytes: decide, encola y registra.
 
+Las reservas viven en el directorio de preparación del volumen de destino, no en
+memoria. La caché en memoria es una copia de consulta, reconstruible al arrancar
+recorriendo el directorio: si el proceso muere, la contabilidad no se pierde y el
+barrido tiene qué leer. Las reglas están en
+[30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md).
+
 ## Flujo de una recepción
 
 1. `HELLO` → emparejamiento con código.
 2. `OFFER` → el gobernador evalúa y **reserva**.
-3. `ACCEPT` → se crea el archivo de preparación con el tamaño declarado.
+3. `ACCEPT` → se crea el archivo de preparación **en el volumen del destino**, con el tamaño declarado.
 4. `STREAM` → el motor escribe en el temporal, con reanudación.
 5. `VERIFY` → hash por archivo y global.
 6. `PUBLISH` → renombrado atómico a la carpeta compartida.
