@@ -34,6 +34,7 @@ digest = SHA-256( transfer_id ‖ hash_manifiesto ‖ archivos ‖ bytes
   "verificacion": { "bloques": 40960, "discrepancias": 0, "hash_global": "sha256:…" },
   "decision": {
     "politica": "aceptar",
+    "administracion": "servicio",
     "autonomia": 2,
     "aprobado_por": "recepcion",
     "libre_antes": 128849018880,
@@ -61,6 +62,10 @@ digest = SHA-256( transfer_id ‖ hash_manifiesto ‖ archivos ‖ bytes
   y quién aprobó. Son obligatorios cuando el nivel es 2, porque un recibo que no
   distingue "el operador aprobó" de "el agente decidió solo" no registra la
   decisión, solo el resultado.
+- `decision.administracion`: `servicio` cuando la carpeta destino es administrada
+  por el NPC con ACL, `usuario` en modo portátil. Es la diferencia entre "nadie
+  más podía escribir ahí" y "cualquiera con esa sesión podía": un recibo no puede
+  afirmar la primera si la segunda es cierta.
 - `digest`, `firma_propia` y `estado`: sin ellos el recibo no es verificable ni
   se puede afirmar que es bilateral.
 
@@ -184,3 +189,6 @@ reinstala, el recibo sigue estando donde el usuario lo dejó.
   declarado del producto.
 - No prueba cuándo ocurrió algo frente a un reloj ajeno: las horas son del equipo
   que firma.
+- **No prueba exclusividad si `administracion` vale `usuario`.** En modo portátil,
+  el mismo usuario de la sesión puede escribir en la carpeta destino sin pasar por
+  el núcleo. El recibo lo declara en lugar de ocultarlo.
