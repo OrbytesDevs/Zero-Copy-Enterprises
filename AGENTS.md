@@ -24,6 +24,9 @@ espacio, verifica y emite un recibo firmado.
 | `docs/50-ARQUITECTURA.md` | componentes, niveles L1/L2/L3 | cambia la estructura del sistema |
 | `docs/60-NODO-CENTRAL.md` | topología hub + clientes | cambia la topología de red |
 | `docs/90-DECISIONES.md` | decisiones cerradas y abiertas | **siempre** que una decisión cambie |
+| `docs/91-REVISION.md` | diagnóstico con hallazgos numerados (H1…) | se cierra o se descarta un hallazgo |
+| `docs/95-BITACORA.md` | reglas, índice y disposiciones de los aportes | se registra o se dispone una entrada |
+| `bitacora/` | una entrada por archivo, solo agregar | un modelo o una persona deja un aporte |
 
 ## Reglas de edición
 

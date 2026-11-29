@@ -30,6 +30,10 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | A8 | ¿Se cobra por equipo, por sitio o por transferencia? | modelo de negocio | comercial |
 | A9 | ¿El rol de hub se elige en la instalación o se autodetecta? | evita dos hubs | producto |
 | A10 | ¿Catálogo SQLite en el hub o consulta en vivo? | rendimiento vs frescura | arquitectura |
+| A11 | ¿El hub es pilar del producto o modo de despliegue? | define el público y contradice o no a `00-VISION` | producto |
+| A12 | ¿Recibo bilateral por acuse cruzado del digest o por firma única de las dos partes? | qué prueba el recibo | seguridad |
+| A13 | ¿Consistencia del origen por snapshot o por comprobación al publicar? | agrega estado al resultado | producto |
+| A14 | ¿Con qué regla se barren las reservas huérfanas y dónde vive la tabla de reservas? | evita que el producto se coma el disco | arquitectura |
 
 ## Principios para cerrar una decisión
 
