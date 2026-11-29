@@ -91,6 +91,21 @@ a pedir el código: un equipo reinstalado o suplantado no hereda la confianza.
 }
 ```
 
+**El `OFFER` solo puede nombrar rutas de la selección local.** Una transferencia
+nunca se define por lo que pide el par, sino por lo que el usuario de origen
+eligió enviar:
+
+- El emisor mantiene la **selección**: rutas marcadas por el usuario local. Es el
+  único conjunto que el servicio puede leer con la identidad de ese usuario.
+- Toda ruta del `OFFER` que no esté en la selección se rechaza con
+  `fuera_de_seleccion`, y el intento queda registrado en el recibo. No se amplía
+  la selección a pedido del par.
+- La interfaz muestra la lista completa antes de aceptar y antes de enviar.
+
+Sin esta regla, el servicio que suplanta al usuario para leer orígenes se
+convierte en un lector de archivos a pedido de cualquier par de la red, con los
+permisos de esa persona.
+
 **`hash_manifiesto` es la raíz de un árbol de Merkle sobre los bloques
 ofertados, no un resumen del listado de archivos.** Cada bloque de 1 MiB tiene
 su hoja, cada archivo tiene su raíz, y el manifiesto tiene la raíz de esas
@@ -168,7 +183,7 @@ valida, no se escribe nada y la transferencia se declara fallida.
 
 Motivos normalizados: `espacio_insuficiente`, `cuota_excedida`,
 `destino_no_disponible`, `politica_deniega`, `version_incompatible`,
-`demasiados_archivos`, `sesion_ocupada`.
+`demasiados_archivos`, `sesion_ocupada`, `fuera_de_seleccion`.
 
 ### STREAM
 

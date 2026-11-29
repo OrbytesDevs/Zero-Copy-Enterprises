@@ -164,15 +164,30 @@ implementación.
 La suplantación tiene un coste que conviene decir antes de que lo diga un
 auditor: **suponer que el usuario leyó todo lo que el servicio transmitió es
 falso**. La transferencia se inicia desde la interfaz de ese usuario, pero el
-archivo que se envía lo elige un par remoto en el `OFFER`, y el emisor no tiene
-forma de saber si el usuario de origen conocía esos nombres. Sin una interfaz
-que muestre y confirme la lista, la suplantación es una vía de lectura de
-archivos que el usuario no eligió, disparada desde otra máquina.
+archivo que se envía lo elige un par remoto en el `OFFER`, y el emisor no puede
+saber si el usuario de origen conocía esos nombres. Sin una regla, la
+suplantación es una vía de lectura de archivos que el usuario no eligió,
+disparada desde otra máquina.
 
-Por eso el servidor de despliegue no aplica: un servicio que suplanta al
-administrador de cada equipo convierte cualquier transferencia aceptada en una
-lectura con privilegios de administrador, y ningún registro la distingue de una
-legítima. Se acepta sin esa condición.
+La regla que lo cierra no es "suplantar con cuidado": es que **la suplantación
+solo alcanza a lo que el usuario local eligió explícitamente**.
+
+- El emisor mantiene una **selección**: la lista de rutas que el usuario local
+  marcó para enviar. Es el único conjunto que el servicio puede leer con la
+  identidad de ese usuario.
+- Un `OFFER` que nombre cualquier ruta fuera de la selección se rechaza con
+  `fuera_de_seleccion`, y el intento queda en el recibo. No se "completa" el
+  pedido ni se pide ampliar la selección al usuario en medio de la transferencia.
+- La interfaz muestra la lista completa antes de aceptar un `OFFER` entrante y
+  antes de iniciar el envío. Lo que el usuario no vio, no se envió.
+- Sin selección explícita, el servicio **no suplanta**: usa su propia identidad y
+  falla si no tiene acceso. Falla cerrado, no escala.
+
+Y una prohibición que va aparte, porque es de otro orden: **la suplantación es
+del usuario que inicia, nunca del administrador**. Por eso el servidor de
+despliegue no aplica: un servicio que suplanta al administrador de cada equipo
+convierte cualquier transferencia aceptada en una lectura con privilegios de
+administrador, y ningún registro la distingue de una legítima.
 
 Consecuencias de correr como servicio, todas conocidas y ninguna sorpresa:
 
