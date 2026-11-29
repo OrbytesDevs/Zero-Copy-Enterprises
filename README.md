@@ -33,6 +33,7 @@ puerta común y se prueba contra la suite de la app antes de tocar este producto
 
 - [Visión y apuesta de valor](docs/00-VISION.md)
 - [El núcleo: NPC](docs/10-MODELO-NPC.md)
+- [Capa de IA: qué hace y qué no](docs/15-CAPA-IA.md)
 - [Protocolo entre pares](docs/20-PROTOCOLO.md)
 - [Gobernador de espacio](docs/30-GOBERNADOR-ESPACIO.md)
 - [Auditoría y recibo bilateral](docs/40-AUDITORIA.md)

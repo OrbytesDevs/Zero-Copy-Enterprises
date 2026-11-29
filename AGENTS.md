@@ -17,6 +17,7 @@ espacio, verifica y emite un recibo firmado.
 | `ROADMAP.md` | tres hitos con criterio de salida medible | cambia el orden o el alcance de un hito |
 | `docs/00-VISION.md` | público, qué se vende y qué no | cambia el posicionamiento |
 | `docs/10-MODELO-NPC.md` | funciones del núcleo, niveles de autonomía | cambia el comportamiento del núcleo |
+| `docs/15-CAPA-IA.md` | frontera de la capa de IA | cambia qué puede o no puede hacer el asistente |
 | `docs/20-PROTOCOLO.md` | mensajes, reanudación, errores | cambia el protocolo entre pares |
 | `docs/30-GOBERNADOR-ESPACIO.md` | fórmulas, umbrales, acciones | cambian las políticas de espacio |
 | `docs/40-AUDITORIA.md` | recibo bilateral, campos, exportación | cambia el formato del recibo |
