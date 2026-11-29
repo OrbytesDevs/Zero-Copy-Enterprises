@@ -50,7 +50,106 @@ barrido tiene qué leer. Las reglas están en
 | **L3 Filtro de kernel** | intercepta escrituras de cualquier programa | firma EV, atestación, driver | alto: un fallo no cuelga la app, cuelga la máquina |
 
 Decisión inicial: **L2**. L3 solo si un cliente exige auditar escrituras hechas
-por fuera del NPC (por ejemplo, un programa que vuelca directo a la carpeta).
+por fuera del NPC sobre la carpeta administrada.
+
+## La carpeta compartida: administrada u ordinaria
+
+Todo destino es una de dos cosas, y la elección se hace al declararlo, no al
+recibir.
+
+| Clase | Quién escribe | Qué garantiza | Qué cuesta |
+|---|---|---|---|
+| **Administrada** | solo el NPC (ACL de L2) | todo lo que entró pasó por el núcleo: reserva, verificación, recibo | el usuario no puede arrastrar archivos a mano |
+| **Ordinaria** | cualquiera | nada; es una carpeta normal | el NPC no la usa como destino de recepción |
+
+La regla es una sola y no tiene excepciones: **el NPC no recibe en una carpeta
+ordinaria**. Si el usuario quiere guardar algo a mano al lado de lo recibido,
+crea una carpeta ordinaria dentro de la administrada; eso funciona, pero lo que
+escriba ahí no tiene recibo, y el producto no finge que lo tenga.
+
+### Qué hace la ACL y qué no
+
+La ACL de L2 impide la escritura, no la lectura ni el borrado. Quien tenga
+permiso en el equipo puede leer lo recibido y puede borrarlo. Eso es coherente
+con lo que el producto promete: prueba que lo que está ahí llegó íntegro, no que
+esté protegido de un administrador. El recibo lo dice en sus propios límites
+([40-AUDITORIA](40-AUDITORIA.md)).
+
+La ACL se documenta como configuración conocida, con sus dos consecuencias: un
+respaldo de terceros que escriba en la carpeta va a fallar mientras el NPC la
+administre, y una herramienta de sincronización que la tenga como destino también.
+La solución en los dos casos es la misma y es del usuario: declarar esa carpeta
+como ordinaria, o cambiar el destino del respaldo.
+
+### El caso que decide L3
+
+Un cliente que exige auditar escrituras de terceros **dentro** de la carpeta
+administrada necesita L3, porque por definición hay un proceso escribiendo que no
+es el NPC. Ese requisito no se resuelve con más política: se resuelve con un
+driver, se cobra aparte y se declara con su riesgo —un fallo ahí no cuelga la
+aplicación, cuelga la máquina.
+
+## Dónde corre el NPC
+
+La garantía de L2 no la puede sostener un proceso de usuario: para que la ACL
+impida escribir hay que ser administrador, y un proceso que corre con la sesión
+de la persona muere cuando esa persona cierra sesión. Eso decide el despliegue.
+
+| Modo | Quién lo instala | Qué garantiza | Qué no puede hacer |
+|---|---|---|---|
+| **Servicio** | administrador | L2 completo: carpeta administrada exclusiva, recibe sin sesión abierta, recibo persistente | nada del producto; es el modo recomendado |
+| **Portátil** | el propio usuario, sin admin | integridad y recibo de lo que él recibe y envía | administrar una carpeta: no puede imponer una ACL que él mismo no puede saltarse |
+
+### El servicio
+
+Corre como cuenta de servicio dedicada, **no como LocalSystem**. La diferencia
+importa: LocalSystem es administrador pleno del equipo, y un servicio que
+administra archivos no necesita ese poder. La cuenta necesita tres permisos y
+ninguno más:
+
+1. escribir en las carpetas administradas (dueño de la ACL);
+2. leer los orígenes que el usuario le indique, con la identidad del usuario que
+   inicia la transferencia, no con la suya;
+3. abrir el puerto y usar el almacén de claves.
+
+El punto 2 es el que se olvida. Un servicio que lee con su propia identidad
+convierte cualquier archivo que el usuario pueda leer en un archivo que el
+servicio puede leer, y la política de acceso del sistema de archivos deja de
+aplicarse sin que nadie lo note. La lectura de origen se hace suplantando al
+usuario que pidió la transferencia, y eso es parte del diseño, no un detalle de
+implementación.
+
+Consecuencias de correr como servicio, todas conocidas y ninguna sorpresa:
+
+- **No hay interfaz en el servicio.** La bandeja y la ventana son un proceso de
+  usuario distinto que habla con el servicio por un named pipe con ACL limitada
+  al grupo de usuarios interactivos. Ese pipe es superficie de ataque: todo
+  mensaje se valida igual que si viniera de la red, porque un proceso de usuario
+  no es más confiable que un par remoto.
+- **El servicio no ve unidades mapeadas ni credenciales de sesión.** Un destino
+  UNC se resuelve con la identidad del servicio o con credenciales configuradas;
+  las letras de unidad del usuario no existen para él. Se documenta como
+  limitación, no se intenta adivinar.
+- **Las claves de firma viven en el servicio** (DPAPI con ámbito de máquina, o
+  del certificado de la cuenta de servicio). Esto acopla A4 con A3: la custodia
+  de la clave depende de qué cuenta la tiene.
+- **El servicio arranca antes del inicio de sesión y sobrevive al cierre.** Es lo
+  que permite cumplir el criterio de 0.3 —recibir y emitir el recibo sin que el
+  operador esté presente— y por eso el modo portátil no es un reemplazo.
+
+### El modo portátil y lo que hay que decir
+
+Sin permisos de administrador no se puede administrar una carpeta. El modo
+portátil sigue siendo útil —envía, recibe en una carpeta del perfil del usuario,
+verifica y emite recibo— pero su garantía es menor: **el mismo usuario que la
+recibe puede escribir en ella a mano**, porque la ACL no puede negarle el acceso
+a quien es dueño del volumen de su perfil.
+
+Eso no invalida la verificación: el recibo sigue probando que lo transferido
+llegó íntegro. Lo que no prueba es exclusividad. Y para no fingir, el recibo lo
+declara: el campo `administracion` del bloque `decision` vale `servicio` o
+`usuario`, y un recibo con `usuario` no puede presentarse como evidencia de que
+nadie más escribió ahí.
 
 ## Qué se reutiliza del motor actual
 

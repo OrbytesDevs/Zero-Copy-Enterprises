@@ -106,6 +106,10 @@ Quien manda una carpeta importante no tiene cómo demostrar que llegó completa.
 - **No somos una nube**: no hay acceso desde fuera de la LAN.
 - **No garantizamos el contenido de negocio**: garantizamos identidad de bytes.
 - **No funciona en redes que aíslan clientes**: hay que detectarlo y avisarlo.
+- **No convive con otros programas que escriban en la misma carpeta**: la carpeta
+  administrada es exclusiva del agente. Un respaldo o una sincronización que
+  apunte ahí falla, y hay que declararla ordinaria o cambiarle el destino. Es el
+  precio de garantizar que todo lo que entró pasó por el núcleo.
 
 ## Conclusión
 
