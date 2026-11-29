@@ -8,7 +8,7 @@
 │        │                                                       │
 │  ┌─────▼──────────┐   ┌──────────────┐   ┌────────────────┐   │
 │  │  NPC (agente)  │──▶│ Gobernador   │──▶│ Reservas       │   │
-│  │  oferta/recibo │   │ de espacio   │   │ (en memoria)   │   │
+│  │  oferta/recibo │   │ de espacio   │   │ (en disco)     │   │
 │  └─────┬──────────┘   └──────────────┘   └────────────────┘   │
 │        │                                                       │
 │  ┌─────▼──────────┐   ┌──────────────┐   ┌────────────────┐   │
@@ -24,6 +24,12 @@
 
 El **motor** no sabe de red ni de políticas: recibe trabajos con opciones y
 devuelve resultados. El **NPC** no mueve bytes: decide, encola y registra.
+
+Las reservas viven en el directorio de preparación del volumen de destino, no en
+memoria. La caché en memoria es una copia de consulta, reconstruible al arrancar
+recorriendo el directorio: si el proceso muere, la contabilidad no se pierde y el
+barrido tiene qué leer. Las reglas están en
+[30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md).
 
 ## Flujo de una recepción
 
