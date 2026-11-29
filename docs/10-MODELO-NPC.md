@@ -31,6 +31,9 @@ política y con registro.
 3. **No acepta** una transferencia sin reserva de espacio confirmada.
 4. **No decide en el camino de los bytes**: la integridad se resuelve con
    reglas deterministas, no con criterios adaptativos.
+5. **No recibe en una carpeta ordinaria.** Solo acepta destinos administrados,
+   donde la escritura es del NPC y de nadie más. Recibir en una carpeta abierta
+   rompería la garantía de que todo lo que entró pasó por el núcleo.
 
 ## Niveles de autonomía
 

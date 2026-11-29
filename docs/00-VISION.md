@@ -101,6 +101,9 @@ el caso que lo justifica.
 - No es sincronización continua: es transferencia puntual, con principio y fin.
 - No es un backup: no hay versiones ni retención histórica.
 - No es una VPN ni un sistema de acceso remoto.
+- No es una carpeta compartida más: la carpeta que administra es exclusiva del
+  agente. Quien quiera una carpeta normal, usa una carpeta normal y no tiene
+  recibo.
 
 ## La frase de una línea
 
