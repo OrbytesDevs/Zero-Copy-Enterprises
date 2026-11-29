@@ -65,7 +65,9 @@ digest = SHA-256( transfer_id ‖ hash_manifiesto ‖ archivos ‖ bytes
   se puede afirmar que es bilateral.
 
 Unidades: el margen se llama `margen_s` y está en segundos. El nombre lleva la
-unidad para que nadie tenga que adivinarla.
+unidad para que nadie tenga que adivinarla. El valor es el de la fórmula del
+gobernador con la reserva y el piso descontados: 6144 s en el ejemplo de
+[30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md).
 
 ## Bilateral significa bilateral
 

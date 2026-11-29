@@ -15,7 +15,7 @@ la tendencia del disco.
 | Escritura por proceso | `GetProcessIoCounters` | aproximada |
 | Cuotas de volumen | `GetDiskFreeSpaceEx` / cuotas NTFS | exacta si están activas |
 
-**No hay API de reservas de terceros.** Un navegador descargando 500 GB no
+**No hay API de reservas de terceros.** Un navegador descargando 500 GiB no
 declara nada. Por eso el gobernador distingue entre *comprometido* (lo que él
 reservó) y *en riesgo* (lo que otros están consumiendo ahora).
 
@@ -32,19 +32,39 @@ libre_efectivo = libre_real − Σ reservas_activas
 Para la tendencia hay que separar tres magnitudes y no mezclarlas nunca:
 
 ```
-consumo_propio = escrituras del NPC + eventos de reserva materializada   [B]
+consumo_propio = escrituras del NPC + eventos de reserva materializada    [B]
 consumo_ajeno  = (libre_anterior − libre_actual) − consumo_propio         [B]
 tasa_ajena     = consumo_ajeno / intervalo                                [B/s]
-tiempo_agotado = (libre_efectivo − reserva) / tasa_ajena                  [s]
+headroom       = libre_efectivo − reserva − piso
+tiempo_agotado = headroom / tasa_ajena                                    [s]
 margen         = tiempo_agotado − tiempo_estimado_de_transferencia        [s]
 ```
 
-La razón de restar `consumo_propio` es concreta. La reserva materializada
-extiende el archivo de preparación hasta el tamaño declarado en el momento de
-aceptar: en el ejemplo de este documento, 40 GB de golpe. Calculada sobre
-`libre_real`, la fórmula leería 40 GB / 5 s = 8 GB/s de consumo ajeno, proyectaría
-un agotamiento inmediato y empezaría a rechazar transferencias que sí entraban.
-La reserva propia **no es** un consumo de otro y no puede entrar en la tendencia.
+La proyección resta **tres** cosas y no dos: la reserva propia y el piso. La
+reserva porque, al aceptar, esos bytes se materializan y dejan de estar
+disponibles para el consumo ajeno; calcular el agotamiento sin restarla
+sobrestima el margen en `reserva / tasa_ajena`, que en el ejemplo de este
+documento son más de 50 minutos. El piso, porque es la cantidad de espacio que
+la política declara intocable: un disco que llega al piso ya se considera
+agotado para el gobernador, y proyectar sobre bytes que no se pueden usar
+sobrestima otra vez, en `piso / tasa_ajena`.
+
+Si `libre_efectivo − reserva < piso`, entonces `headroom ≤ 0`,
+`tiempo_agotado = 0` y la oferta se rechaza sin proyectar: no tiene sentido
+estimar cuándo se llena un disco que ya está por debajo del piso que el producto
+se comprometió a respetar.
+
+La razón de restar `consumo_propio` es la otra mitad del problema y es distinta.
+La reserva materializada extiende el archivo de preparación hasta el tamaño
+declarado en el momento de aceptar: en el ejemplo de este documento, 40 GiB de
+golpe. Calculada sobre `libre_real`, la fórmula leería 40 GiB / 5 s = 8 GiB/s de
+consumo ajeno, proyectaría un agotamiento inmediato y empezaría a rechazar
+transferencias que sí entraban. La reserva propia **no es** un consumo de otro y
+no puede entrar en la tendencia.
+
+Los dos errores son opuestos y hay que evitar los dos: descontar la reserva de la
+tendencia (mal) y no descontarla del headroom (también mal). La reserva no es
+consumo ajeno, pero sí es espacio que deja de estar libre.
 
 Los eventos de reserva se descuentan como eventos discretos, no como tasa. Las
 escrituras propias se miden con los contadores del proceso
@@ -73,8 +93,8 @@ regla, y no lo son.
 
 | Parámetro | Valor | Motivo |
 |---|---|---|
-| Piso absoluto | 2 GB | el sistema necesita aire |
-| Margen de seguridad | 5 % del volumen o 5 GB, el mayor | absorbe picos |
+| Piso absoluto | 2 GiB | el sistema necesita aire |
+| Margen de seguridad | 5 % del volumen o 5 GiB, el mayor | absorbe picos |
 | Muestreo | 5 s | suficiente para tendencias, barato |
 | Ventana de decisión | 2 muestras | evita decidir por un pico aislado |
 | Margen mínimo aceptable | 20 % del tiempo estimado | si no, se dosifica o se encola |
@@ -84,9 +104,9 @@ regla, y no lo son.
 | Situación | Acción | Qué ve el usuario |
 |---|---|---|
 | `libre_efectivo ≥ reserva + piso`, margen holgado | **Aceptar** | la transferencia arranca |
-| Entra ahora, pero la tendencia no da margen | **Dosificar** | "se recibe a 40 MB/s para no competir" |
-| No entra ahora, pero entrará | **Encolar** | "en espera: faltan 28 GB, se reintenta automáticamente" |
-| `libre_efectivo < reserva + piso` | **Rechazar** | "no hay espacio: faltan 28 GB" |
+| Entra ahora, pero la tendencia no da margen | **Dosificar** | "se recibe a 40 MiB/s para no competir" |
+| No entra ahora, pero entrará | **Encolar** | "en espera: faltan 28 GiB, se reintenta automáticamente" |
+| `libre_efectivo < reserva + piso` | **Rechazar** | "no hay espacio: faltan 28 GiB" |
 
 ## El caso del usuario
 
@@ -103,21 +123,23 @@ piso           = 2 GiB
 
 espacio: 120 ≥ 40 + 2  → entra
 
-headroom       = libre_efectivo − reserva = 80 GiB = 81 920 MiB
-tiempo_agotado = 81 920 MiB / 12 MiB/s ≈ 6827 s ≈ 114 min
+headroom       = 120 − 40 − 2 = 78 GiB = 79 872 MiB
+tiempo_agotado = 79 872 MiB / 12 MiB/s = 6656 s ≈ 111 min
 estimado de la transferencia (40 GiB a 80 MiB/s) ≈ 512 s ≈ 9 min
-margen ≈ 6827 − 512 = 6315 s ≈ 105 min → holgado: se acepta
+margen = 6656 − 512 = 6144 s ≈ 102 min → holgado: se acepta
 ```
 
-La reserva se resta del headroom porque, al aceptar, esos 40 GiB se materializan
-y dejan de estar disponibles para el consumo ajeno. Calcular el agotamiento
-sobre `libre_efectivo` sin restarla sobrestima el margen en
-`reserva / tasa_ajena` —en este caso, más de 50 minutos.
+La reserva y el piso se restan del headroom por dos razones distintas. La reserva
+porque, al aceptar, esos 40 GiB se materializan y dejan de estar disponibles para
+el consumo ajeno: sin restarla, el margen se sobrestima en `reserva / tasa_ajena`,
+que acá son 57 min. El piso porque son los 2 GiB que la política declara
+intocables: sin restarlo, se sobrestima en `piso / tasa_ajena`, que acá son 2,8
+min pero que en un enlace rápido o con un piso grande pesa igual.
 
 Si la descarga fuera a 600 MiB/s:
 
 ```
-tiempo_agotado = 81 920 MiB / 600 MiB/s ≈ 137 s ≈ 2,3 min
+tiempo_agotado = 79 872 MiB / 600 MiB/s ≈ 133 s ≈ 2,2 min
 estimado ≈ 9 min → el margen no alcanza, aunque el espacio sí
 → dosificar o encolar, y avisar: "el disco se llena en ~2 minutos por otra descarga"
 ```
@@ -127,7 +149,7 @@ antes el `libre_efectivo` restaba la oferta antes de que fuera una reserva, y la
 misma variable tenía dos definiciones en el mismo documento.
 
 Unidades: el margen se expresa en **segundos** en la fórmula y en el recibo, y en
-minutos solo en el aviso al usuario, donde se escribe "≈ 105 min". El recibo no
+minutos solo en el aviso al usuario, donde se escribe "≈ 102 min". El recibo no
 lleva sufijos que cambien la unidad.
 
 ## Reserva materializada
@@ -174,6 +196,30 @@ reglas:
 La cuarentena tiene su propio plazo, mayor, y también se barre. El objetivo no es
 conservar temporales para siempre: es que ningún byte asignado quede sin
 explicación en el recibo.
+
+## Unidades
+
+Todas las magnitudes de este documento se expresan en **GiB, MiB y MiB/s**, que es
+lo que informa el sistema de archivos en Windows. No se mezclan GB decimales con
+GiB binarios en el mismo cálculo: `2 GB` y `2 GiB` difieren un 7,4 %, y restar un
+piso en GB de un libre en GiB produce un error que crece con el tamaño del
+volumen.
+
+En el texto para el usuario se escribe la unidad completa ("quedan 28 GiB"). En
+la configuración se aceptan valores con sufijo (`2GiB`, `500MiB`) y sin sufijo se
+interpretan como GiB. Está prohibido configurar un umbral sin unidad y que el
+sistema adivine.
+
+## Volúmenes más chicos que el piso
+
+Si `piso > libre_real` del volumen, el gobernador rechaza **toda** oferta con
+`espacio_insuficiente`, incluida una de 10 MiB, y lo informa como causa
+persistente: el volumen es más chico que la política, no es una falta de espacio
+momentánea. Reintentar no va a cambiar nada y el aviso tiene que decir eso.
+
+Sin esta regla, un volumen de 1 GiB con un piso de 2 GiB se queda en un estado
+donde nada entra y nadie entiende por qué. La salida es del operador: bajar el
+piso para ese volumen, o no usar ese volumen como destino.
 
 ## Límites conocidos
 
