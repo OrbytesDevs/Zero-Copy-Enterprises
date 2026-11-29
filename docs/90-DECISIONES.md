@@ -19,23 +19,36 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | D10 | **A11** El nodo central es un modo de despliegue, no un pilar del producto. 2026-11-29 | dos equipos no necesitan hub; exigirlo mata el despliegue más chico y el más probable, y contradecía a `00-VISION` |
 | D11 | **A12** Recibo bilateral por digest común firmado por ambas puntas, con acuse cruzado; `bilateral` solo con las dos firmas. 2026-11-29 | la firma única no deja recibo cuando la red corta en el último segundo; el acuse cruzado sin estado no distingue "cerrado por ambas" de "cada uno firmó lo suyo" |
 | D12 | **A13** Consistencia del origen por huella al ofertar, al reanudar y antes de publicar; si cambia, `origen_inestable` y se descarta el temporal. 2026-11-29 | el temporal solo valdría si fuera demostrablemente un prefijo del origen nuevo; guardar dos versiones mezcladas invita a reanudar sobre contenido inválido |
-| D16 | **A4** El NPC corre como **servicio** con cuenta de servicio dedicada (no LocalSystem), y el modo portátil existe con garantía menor y declarada. La lectura de orígenes se hace suplantando al usuario que inicia la transferencia. 2026-11-29 | sin privilegios no se puede imponer una ACL, y un proceso de usuario muere al cerrar sesión: el criterio de 0.3 exige recibir y emitir recibo sin operador presente. La cuenta dedicada evita dar a la administración de archivos el poder de LocalSystem, y la suplantación evita que el servicio lea lo que el usuario no puede leer |
-| D15 | **A2** La carpeta administrada es exclusiva del NPC (L2): solo él escribe. Todo destino es administrado u ordinario, y el NPC no recibe en una carpeta ordinaria. L3 solo para auditar escrituras de terceros dentro de la carpeta administrada, y se cobra aparte. 2026-11-29 | garantiza que todo lo que entró pasó por el núcleo sin exigir un driver, y le deja al usuario una salida simple: una carpeta normal fuera de la administración. La ACL impide escribir, no leer ni borrar: eso queda en los límites del recibo |
-| D14 | **A1** Cuando la transferencia no entra: si el espacio alcanza pero el tiempo no da margen, se **dosifica**; si no entra ahora pero su tendencia hace que entre, se **encola** con `reintentar_en`; si no entra y no hay tendencia, se **rechaza** con `espacio_insuficiente`. Nunca se rechaza por tiempo una transferencia que entra por espacio. 2026-11-29 | es lo que `30-GOBERNADOR` ya establece desde el borrador, y A12 lo confirmo al separar lo que decide de lo que informa: el espacio decide, el tiempo elige entre dosificar y encolar |
 | D13 | **A14** La tabla de reservas vive en el directorio de preparación del volumen de destino; la memoria es caché reconstruible; barrido al arrancar con cuarentena y reporte. 2026-11-29 | una tabla en memoria se pierde en el reinicio y deja disco ocupado que nadie explica |
+| D14 | **A1** Cuando la transferencia no entra: si el espacio alcanza pero el tiempo no da margen, se **dosifica**; si no entra ahora pero su tendencia hace que entre, se **encola** con `reintentar_en`; si no entra y no hay tendencia, se **rechaza** con `espacio_insuficiente`. Nunca se rechaza por tiempo una transferencia que entra por espacio. 2026-11-29 | es lo que `30-GOBERNADOR` ya establece desde el borrador, y A12 lo confirmo al separar lo que decide de lo que informa: el espacio decide, el tiempo elige entre dosificar y encolar |
+| D15 | **A2** La carpeta administrada es exclusiva del NPC (L2): solo él escribe. Todo destino es administrado u ordinario, y el NPC no recibe en una carpeta ordinaria. L3 solo para auditar escrituras de terceros dentro de la carpeta administrada, y se cobra aparte. 2026-11-29 | garantiza que todo lo que entró pasó por el núcleo sin exigir un driver, y le deja al usuario una salida simple: una carpeta normal fuera de la administración. La ACL impide escribir, no leer ni borrar: eso queda en los límites del recibo |
+| D16 | **A4** El NPC corre como **servicio** con cuenta de servicio dedicada (no LocalSystem), y el modo portátil existe con garantía menor y declarada. La lectura de orígenes se hace suplantando al usuario que inicia la transferencia, nunca al administrador. 2026-11-29 | sin privilegios no se puede imponer una ACL, y un proceso de usuario muere al cerrar sesión: el criterio de 0.3 exige recibir y emitir recibo sin operador presente. La cuenta dedicada evita dar a la administración de archivos el poder de LocalSystem. La suplantación del administrador queda prohibida: convertiría cualquier transferencia aceptada en una lectura con privilegios de administrador que ningún registro distingue de una legítima |
+| D17 | **A3** Firma **ed25519** por equipo, generada en la instalación y guardada en DPAPI de ámbito de máquina. Identidad = clave pública; confianza por TOFU con la huella del emparejamiento; sin CA y sin certificado comprado. 2026-11-29 | verifica sin infraestructura y sin costo por equipo, y la confianza la establece el mismo acto que el producto ya exige (comparar el código). El certificado por equipo solo aporta revocación centralizada, que es una conversación de 0.6: mientras tanto, revocar es quitar la clave del almacén |
 
 ## Abiertas
 
 | # | Pregunta | Impacto | Responsable |
 |---|---|---|---|
-| A3 | ¿Firma de recibos: ed25519 local o certificado por equipo? | costo de gestión de claves | seguridad |
 | A5 | ¿Un solo NPC por equipo o uno por volumen? | complejidad de reservas | arquitectura |
 | A6 | ¿Tamaño de bloque fijo (1 MiB) o adaptativo por enlace? | rendimiento vs simplicidad | técnico |
 | A7 | ¿Nombre comercial? "ZeroCopy Enterprises" es interno | marketing | producto |
 | A8 | ¿Se cobra por equipo, por sitio o por transferencia? | modelo de negocio | comercial |
 | A10 | ¿Catálogo SQLite en el hub o consulta en vivo? | rendimiento vs frescura | arquitectura |
+| A15 | ¿La reconciliación de la carpeta administrada contra los recibos entra en la v1 o en 0.3? | el recibo pasa de prueba de entrega a prueba de tenencia | producto |
 
 ## Notas de cierre
+
+- **2026-11-29, A3** se cierra después de A4 porque la custodia depende de la
+  cuenta que ejecuta el servicio: DPAPI de ámbito de máquina si es el servicio, del
+  usuario si es el modo portátil. Queda una consecuencia declarada y no resuelta:
+  como la clave vive en el equipo y puede usarla el servicio, **cualquier proceso
+  que se ejecute como la cuenta del servicio puede firmar en su nombre**. El
+  recibo prueba posesión de la clave, no inocencia del proceso. Va en los límites
+  de [40-AUDITORIA](40-AUDITORIA.md).
+- **2026-11-29, A3** descarta el certificado por equipo para la primera versión.
+  Si un cliente exige revocación centralizada, la forma correcta no es un
+  certificado comprado por equipo sino una CA interna del cliente, que es
+  infraestructura suya y no nuestra.
 
 - **2026-11-29, A4** se cierra después de A2 y no antes: la respuesta depende de
   ella. Como L2 exige administrar una ACL, el modo que la sostiene es el

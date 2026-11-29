@@ -42,7 +42,15 @@ digest = SHA-256( transfer_id ‖ hash_manifiesto ‖ archivos ‖ bytes
     "margen_s": 6144,
     "nota": "habia una descarga activa a 12 MB/s"
   },
-  "incidencias": [],
+  "incidencias": [
+    {
+      "tipo": "reconciliacion",
+      "fecha": "2026-12-02T03:00:00-03:00",
+      "ausentes": 2,
+      "alterados": 1,
+      "detalle": "a.bin (ausente), b.bin (alterado)"
+    }
+  ],
   "digest": "sha256:…",
   "firma_propia": { "algoritmo": "ed25519", "valor": "…" },
   "acuse_par": { "device_id": "…", "firma": "…" },
@@ -153,6 +161,23 @@ Esta regla existe porque el paso de materialización introduce una diferencia
 entre "el archivo que existe en disco" y "los bytes que se transfirieron", y el
 recibo tiene que declarar la segunda.
 
+## Incidencias
+
+`incidencias` es una lista de eventos posteriores a la entrega. No forma parte
+del digest —el digest prueba lo que ambas puntas vieron al cerrar— y se agrega
+después, firmado por el equipo que la detecta.
+
+El primer tipo definido es `reconciliacion`: el resultado de comparar la carpeta
+administrada contra el recibo. Los demás tipos se agregan acá cuando existan, con
+su nombre y sus campos, para que una incidencia desconocida no se ignore en
+silencio: un lector que encuentra un `tipo` que no conoce debe rechazar el
+documento, no saltearlo.
+
+Regla general de las incidencias: **no reescriben el recibo**. Un recibo de
+entrega que dice `completo` sigue diciendo `completo` aunque después falten
+archivos; lo que cambia es la lista de incidencias. Alterar el resultado original
+sería convertir un registro en una narrativa.
+
 ## Encadenamiento
 
 Cada recibo incluye el hash del recibo anterior del mismo equipo. Eso convierte
@@ -189,6 +214,9 @@ reinstala, el recibo sigue estando donde el usuario lo dejó.
   declarado del producto.
 - No prueba cuándo ocurrió algo frente a un reloj ajeno: las horas son del equipo
   que firma.
+- **No prueba tenencia.** Prueba que llegó íntegro, no que siga estando. Un
+  archivo borrado después deja el recibo intacto y sin contradicción: lo que
+  cambia es la incidencia de reconciliación, si alguien la corre.
 - **No prueba exclusividad si `administracion` vale `usuario`.** En modo portátil,
   el mismo usuario de la sesión puede escribir en la carpeta destino sin pasar por
   el núcleo. El recibo lo declara en lugar de ocultarlo.
