@@ -5,7 +5,7 @@ reescritura ni una propuesta cerrada: es un diagnóstico con hallazgos
 identificados, para que cada uno se discuta, se acepte o se descarte por
 separado.
 
-**Estado al 2026-11-29: los 16 hallazgos están resueltos.** Trece se corrigieron
+**Estado al 2026-11-29: los 17 hallazgos están resueltos.** Trece se corrigieron
 en la especificación (H1, H2, H3, H4, H5, H6, H10, H11, H12, H13, H14, H15, H16),
 dos se reescribieron porque el diagnóstico original era parcial (H7 y H9, ver más
 abajo), y uno se resolvió con una decisión (H8, vía A11). El detalle de cada
@@ -42,6 +42,7 @@ correspondiente.
 | H14 | El criterio de salida de 0.1 es un escenario único | corrección | media | [ROADMAP](../ROADMAP.md) | corregido |
 | H15 | El criterio de 0.2 no dice cómo se monta el escenario | corrección | baja | [ROADMAP](../ROADMAP.md) | corregido |
 | H16 | El límite del encadenamiento no está declarado | corrección | baja | [40-AUDITORIA](40-AUDITORIA.md) | corregido |
+| H17 | La proyección no descuenta el piso del headroom | corrección | media | [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) | corregido |
 
 Lectura del conjunto: **cinco hallazgos altos son técnicos y tocan el protocolo
 o el gobernador**; dos son estratégicos y tocan el documento de visión. Ninguno
@@ -420,6 +421,38 @@ propia clave y producir una historia internamente consistente.
 El documento tiene una sección ejemplar de límites del recibo; este es el que
 falta. No cambia el diseño: cambia lo que se puede prometer en una reunión.
 
+## H17 — La proyección no descuenta el piso del headroom
+
+Hallazgo posterior, no detectado en la primera revisión. Apareció al corregir la
+proyección, que en su primera versión no descontaba la reserva.
+
+La fórmula quedó:
+
+```
+tiempo_agotado = (libre_efectivo − reserva) / tasa_ajena
+```
+
+Pero la condición de aceptación, en el mismo documento, es
+`libre_efectivo ≥ reserva + piso`. La proyección resta la reserva y **no resta el
+piso**: son los 2 GiB que la política declara intocables, y proyectar sobre bytes
+que no se pueden usar sobrestima el margen en `piso / tasa_ajena`.
+
+Es el mismo error de atribución que H3, un escalón más abajo, y es más
+importante que el de la reserva en un aspecto: la reserva es del tamaño de la
+transferencia, pero el piso es una política del producto que se aplica a toda
+oferta. En el ejemplo del documento son 2,8 minutos; con un piso configurado
+grande y un enlace rápido, la sobrestimación crece igual que con la reserva.
+
+Corrección: `headroom = libre_efectivo − reserva − piso`, y si `headroom ≤ 0`,
+`tiempo_agotado = 0` con rechazo, sin proyectar sobre un disco que ya está por
+debajo del piso.
+
+Dos defectos menores en el mismo cambio: las unidades del ejemplo se pasaron a
+GiB/MiB mientras la tabla de umbrales y los avisos seguían en GB, y no estaba
+definido el caso de un volumen más chico que el piso, que rechaza toda oferta
+para siempre sin explicar la causa. Ambos corregidos en
+[30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md).
+
 ## Cierre
 
 | Hallazgo | Qué se hizo | Dónde |
@@ -440,9 +473,13 @@ falta. No cambia el diseño: cambia lo que se puede prometer en una reunión.
 | H14 | matriz de diez escenarios de falla en 0.1 | ROADMAP |
 | H15 | cómo se monta el volumen de 500 GB | ROADMAP |
 | H16 | límites del encadenamiento y de la identidad | 40-AUDITORIA |
+| H17 | headroom con reserva y piso descontados; unidades en GiB/MiB; volumen chico | 30-GOBERNADOR, 40-AUDITORIA |
 
-Los dieciséis cierres se aplicaron en seis commits temáticos: protocolo,
-gobernador, auditoría, visión, roadmap y decisiones.
+Los diecisiete cierres se aplicaron en ocho commits temáticos: protocolo,
+gobernador, auditoría, visión, roadmap, decisiones, y los dos que agregó la
+revisión del operador (headroom y vector de Merkle). H17 se cerró a propósito con
+el mismo protocolo que los demás: un hallazgo se marca, no se corrige en
+silencio.
 
 ## Orden de trabajo propuesto
 

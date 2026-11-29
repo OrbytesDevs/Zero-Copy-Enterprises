@@ -100,9 +100,13 @@ bloque.
 Construcción exacta, obligatoria para que dos implementaciones coincidan:
 
 ```
-hoja(b)      = SHA-256( 0x00 ‖ b )
-nodo(i, d)   = SHA-256( 0x01 ‖ i ‖ d )
+hoja(b)     = SHA-256( 0x00 ‖ b )
+nodo(i, d)  = SHA-256( 0x01 ‖ i ‖ d )      i = hijo izquierdo, d = hijo derecho
 ```
+
+El orden de los hijos es parte de la definición: `i` siempre es el subárbol que
+cubre los bloques de offset menor. Sin esa regla, dos implementaciones que eligen
+distinto producen raíces distintas para el mismo contenido y no interoperan.
 
 - El último bloque de cada archivo puede ser parcial: la hoja se calcula sobre
   los bytes reales, nunca rellenando con ceros.
@@ -119,6 +123,26 @@ nodo(i, d)   = SHA-256( 0x01 ‖ i ‖ d )
 Los prefijos `0x00` y `0x01` no son decorativos: sin separación de dominio, una
 hoja podría presentarse como nodo interno y el árbol deja de probar lo que dice
 probar.
+
+Vector de prueba del árbol (obligatorio en la suite). Tres bloques de 4 bytes:
+
+```
+b0 = 00 01 02 03
+b1 = 10 10 10 10
+b2 = 20 20 20 20
+
+hoja(b0) = a498efa8d0759e7b704095853db9bc1ef8cf65af37bed9d006c4b2917e695061
+hoja(b1) = fb01ce8880f93a174d053602fd70a7400f57f8b778fe1cb18e69f7f36a7d455f
+hoja(b2) = bc69c0e7b684b8f80d7844604bd951f77ce7b1de6a0a8482abcb43a876e3c020
+
+nivel 1: nodo(h0, h1) = 3097c76f4ce7642a2119286c9d93f0cc33c59968e542830f949f921fa918c2a3
+         h2 se promueve, no se duplica
+raíz    = nodo(nivel1, h2) = cb5c3c2d2f40c63559a89ac394b7ecdaedcc195defc8d392ddcd1215cbce68c4
+```
+
+Un archivo de un solo bloque tiene por raíz `hoja(b0)`, sin nodo intermedio. El
+vector incluye el caso impar a propósito: es el que distingue la promoción de la
+duplicación, y el que rompe la interoperabilidad cuando se implementa mal.
 
 La distinción importa. Si el receptor verifica un bloque contra un hash que
 viaja junto al bloque, comprueba que llegó lo que el emisor dijo que iba a

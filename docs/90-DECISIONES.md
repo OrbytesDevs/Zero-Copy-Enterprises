@@ -19,13 +19,13 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | D10 | **A11** El nodo central es un modo de despliegue, no un pilar del producto. 2026-11-29 | dos equipos no necesitan hub; exigirlo mata el despliegue más chico y el más probable, y contradecía a `00-VISION` |
 | D11 | **A12** Recibo bilateral por digest común firmado por ambas puntas, con acuse cruzado; `bilateral` solo con las dos firmas. 2026-11-29 | la firma única no deja recibo cuando la red corta en el último segundo; el acuse cruzado sin estado no distingue "cerrado por ambas" de "cada uno firmó lo suyo" |
 | D12 | **A13** Consistencia del origen por huella al ofertar, al reanudar y antes de publicar; si cambia, `origen_inestable` y se descarta el temporal. 2026-11-29 | el temporal solo valdría si fuera demostrablemente un prefijo del origen nuevo; guardar dos versiones mezcladas invita a reanudar sobre contenido inválido |
+| D14 | **A1** Cuando la transferencia no entra: si el espacio alcanza pero el tiempo no da margen, se **dosifica**; si no entra ahora pero su tendencia hace que entre, se **encola** con `reintentar_en`; si no entra y no hay tendencia, se **rechaza** con `espacio_insuficiente`. Nunca se rechaza por tiempo una transferencia que entra por espacio. 2026-11-29 | es lo que `30-GOBERNADOR` ya establece desde el borrador, y A12 lo confirmo al separar lo que decide de lo que informa: el espacio decide, el tiempo elige entre dosificar y encolar |
 | D13 | **A14** La tabla de reservas vive en el directorio de preparación del volumen de destino; la memoria es caché reconstruible; barrido al arrancar con cuarentena y reporte. 2026-11-29 | una tabla en memoria se pierde en el reinicio y deja disco ocupado que nadie explica |
 
 ## Abiertas
 
 | # | Pregunta | Impacto | Responsable |
 |---|---|---|---|
-| A1 | ¿Qué pasa cuando la transferencia no entra: rechazar, encolar o dosificar? | define el comportamiento visible | producto |
 | A2 | ¿La carpeta compartida es exclusiva del NPC o se permite escribir a mano? | decide L2 vs L3 | producto |
 | A3 | ¿Firma de recibos: ed25519 local o certificado por equipo? | costo de gestión de claves | seguridad |
 | A4 | ¿El NPC corre como servicio (SYSTEM) o como aplicación de usuario? | despliegue y permisos | arquitectura |
@@ -36,6 +36,14 @@ se anota la fecha y no se vuelve a discutir sin causa nueva.
 | A10 | ¿Catálogo SQLite en el hub o consulta en vivo? | rendimiento vs frescura | arquitectura |
 
 ## Notas de cierre
+
+- **2026-11-29, A1** no estaba abierta: estaba sin formalizar. La tabla de
+  acciones de [30-GOBERNADOR](30-GOBERNADOR-ESPACIO.md) respondía la pregunta
+  desde el borrador original y D11 le dio la regla de precedencia (el espacio
+  decide, el tiempo informa). Se cierra con lo que ya estaba escrito, sin agregar
+  comportamiento nuevo, y se deja la consecuencia explícita: una transferencia
+  que entra por espacio nunca se rechaza por margen de tiempo; en el peor caso
+  se dosifica.
 
 - **2026-11-29, A9** se cierra junto con A11: la respuesta de A11 vuelve
   irrelevante la autodetección y conviene no dejar dos registros de lo mismo.
