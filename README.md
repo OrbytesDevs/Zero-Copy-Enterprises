@@ -43,6 +43,9 @@ puerta común y se prueba contra la suite de la app antes de tocar este producto
 
 ## Cómo participar
 
+Antes de editar, leer [AGENTS.md](AGENTS.md): fija el idioma, el formato y las
+reglas para cambiar decisiones.
+
 El repositorio es público para discusión técnica: se leen las propuestas, se
 debaten las decisiones abiertas y se proponen alternativas. Las decisiones
 abiertas están en [docs/90-DECISIONES.md](docs/90-DECISIONES.md).
