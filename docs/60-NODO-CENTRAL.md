@@ -118,6 +118,31 @@ el que se usa cuando no hay servidor: dos equipos y nada más.
   Se cerró junto con A11: la autodetección produce dos hubs y nadie sabe cuál
   manda. Ver [90-DECISIONES](90-DECISIONES.md).
 - **A10** (abierta) ¿El catálogo es un archivo SQLite en el hub o se consulta en
-  vivo? Recomendación: SQLite en el hub, replicado al espejo.
+  vivo? Recomendación: SQLite en el hub, replicado al espejo. Queda para cuando
+  el modo nodo central entre en el alcance (0.3): no bloquea el prototipo ni la
+  operación sin hub.
+
+## El catálogo y la verdad
+
+La recomendación de A10 (SQLite en el hub, replicado al espejo) tiene un problema
+que conviene decir antes de cerrarla: **un catálogo es una copia de un hecho, y
+las copias se desincronizan**. Un hub que dice "el archivo está en el equipo 3" y
+un equipo 3 que dice "ese archivo no está" es un estado normal, no un error.
+
+La regla que lo resuelve no necesita decidir A10, y conviene dejarla escrita
+ahora porque condiciona cualquier implementación:
+
+- **El catálogo es un índice, no una autoridad.** Sirve para saber dónde buscar;
+  nunca reemplaza la consulta ni el recibo. Antes de mover un byte, el par destino
+  se contacta y responde.
+- **Un recibo nunca depende del catálogo.** Si el hub se pierde, los recibos
+  siguen en cada punta y en la carpeta compartida, que es donde
+  [40-AUDITORIA](40-AUDITORIA.md) dice que se guardan. El hub aporta la historia
+  agregada, no la prueba.
+- **Si el catálogo y el disco discrepan, gana el disco.** La entrada se marca
+  obsoleta y se corrige con una consulta, no se "arregla" el disco.
+- **La réplica es de la verdad, no de la copia.** El espejo replica la tabla de
+  lo que se sabe, no el contenido: si el contenido crítico también se replica,
+  eso es una decisión de respaldo del cliente, no del producto.
 - **A11** (cerrada) El nodo central es un modo de despliegue, no un pilar del
   producto. El motivo y la fecha están en [90-DECISIONES](90-DECISIONES.md).
