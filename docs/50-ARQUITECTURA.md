@@ -89,6 +89,48 @@ es el NPC. Ese requisito no se resuelve con más política: se resuelve con un
 driver, se cobra aparte y se declara con su riesgo —un fallo ahí no cuelga la
 aplicación, cuelga la máquina.
 
+Un filtro de kernel puede ver la escritura, pero **no ve quién la pidió**. Para
+distinguir una escritura legítima de un proceso que pasó por el núcleo de una
+hecha a mano, el driver tiene que recibir del agente la identidad del usuario y el
+identificador de la transferencia en curso, y etiquetar cada escritura con eso.
+Sin esa etiqueta, L3 solo puede decir "alguien escribió", que es exactamente lo
+que no sirve para auditar.
+
+## Reconciliación: de prueba de entrega a prueba de tenencia
+
+El recibo prueba que lo transferido llegó íntegro. No prueba que siga estando: la
+ACL impide escribir y no borrar, así que un usuario puede borrar lo recibido y no
+queda registro en ninguna parte. Un auditor que pregunta después de la entrega no
+pregunta "¿llegó?", pregunta "¿está?".
+
+La **reconciliación** es un barrido, manual o programado, que compara la carpeta
+administrada contra los recibos de ese equipo y reporta:
+
+```
+faltan 3 archivos del recibo 4f2a…: a.bin (borrado), b.bin (reemplazado), c.bin
+```
+
+Reglas, para que sea verificable y no una alarma más:
+
+- **Compara tamaño y hash**, no fecha: una fecha cambia por copia, un hash no.
+- **Distingue tres estados**: presente e íntegro, ausente, alterado. "Alterado" con
+  el mismo nombre es el caso que más importa, porque un reemplazo silencioso es
+  peor que un borrado.
+- **No repara y no borra nada.** Solo informa al operador. Un producto que se
+  audita a sí mismo no es auditable.
+- **Respeta la retención**: si el recibo ya no existe por política de retención,
+  no hay nada que reconciliar, y el barrido no inventa una falta.
+- **Registra el resultado en el recibo** como incidencia nueva, no modificando el
+  original: el recibo de entrega no cambia; se le agrega la evidencia de lo que se
+  encontró después.
+
+La frecuencia no decide nada: un barrido que corre cada noche sobre una carpeta de
+200 GB con millones de archivos es una lectura completa que compite con el
+trabajo real. Por eso el modo por defecto compara **existencia y tamaño** (barato)
+y el barrido completo con hash se pide explícitamente o se programa fuera del
+horario. Decir esto ahora evita prometer una función que ahoga la red de la
+oficina.
+
 ## Dónde corre el NPC
 
 La garantía de L2 no la puede sostener un proceso de usuario: para que la ACL
@@ -118,6 +160,19 @@ servicio puede leer, y la política de acceso del sistema de archivos deja de
 aplicarse sin que nadie lo note. La lectura de origen se hace suplantando al
 usuario que pidió la transferencia, y eso es parte del diseño, no un detalle de
 implementación.
+
+La suplantación tiene un coste que conviene decir antes de que lo diga un
+auditor: **suponer que el usuario leyó todo lo que el servicio transmitió es
+falso**. La transferencia se inicia desde la interfaz de ese usuario, pero el
+archivo que se envía lo elige un par remoto en el `OFFER`, y el emisor no tiene
+forma de saber si el usuario de origen conocía esos nombres. Sin una interfaz
+que muestre y confirme la lista, la suplantación es una vía de lectura de
+archivos que el usuario no eligió, disparada desde otra máquina.
+
+Por eso el servidor de despliegue no aplica: un servicio que suplanta al
+administrador de cada equipo convierte cualquier transferencia aceptada en una
+lectura con privilegios de administrador, y ningún registro la distingue de una
+legítima. Se acepta sin esa condición.
 
 Consecuencias de correr como servicio, todas conocidas y ninguna sorpresa:
 

@@ -66,7 +66,8 @@ volumen y su variación. Si el escenario se simula sustituyendo la fuente de
 espacio libre, esa sustitución se prueba aparte con un volumen real, porque un
 simulador que miente invalida el criterio.
 
-**Lo que no entra:** carpetas completas, servicio, interfaz gráfica.
+**Lo que no entra:** carpetas completas, servicio, interfaz gráfica,
+reconciliación.
 
 ## 0.3 — Producto
 
@@ -77,13 +78,25 @@ simulador que miente invalida el criterio.
 - Interfaz gráfica mínima (bandeja + ventana de estado).
 - Instalador con regla de firewall y cuenta de servicio.
 - Modo nodo central elegible en la instalación.
+- Reconciliación de la carpeta administrada contra los recibos: barrido por
+  existencia y tamaño, completo con hash a pedido, reporte como incidencia del
+  recibo. Es lo que convierte el recibo en prueba de tenencia y no solo de
+  entrega (ver [50-ARQUITECTURA](docs/50-ARQUITECTURA.md)).
 - Exportación de recibos a CSV/JSON.
 - Documentación de operación.
 
 **Criterio de salida:** un equipo de 10 máquinas despliega, transfiere una
 carpeta de 200 GB entre dos de ellas, se corta la red a mitad, y el operador
-recibe el recibo sin intervenir. Se repite con el nodo central activo en el
-servidor existente del cliente y el resultado es el mismo.
+recibe el recibo sin intervenir.
+
+Se repite con el nodo central activo en el servidor existente del cliente y el
+resultado es el mismo.
+
+Y una segunda prueba, específica de la reconciliación: después de la entrega, se
+borran dos archivos y se reemplaza otro conservando el nombre. El barrido debe
+reportar dos ausentes y un alterado, sin reparar nada, y la incidencia debe quedar
+en el recibo del que recibió. Si el barrido no distingue el reemplazo del archivo
+intacto, la prueba falla: es el caso que más importa.
 
 ## Lo que queda fuera de esta hoja de ruta
 
